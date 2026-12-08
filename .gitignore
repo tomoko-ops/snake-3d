@@ -1,0 +1,8 @@
+.gradle/
+build/
+*.class
+*.iml
+.idea/
+.vscode/
+*.log
+hs_err_pid*

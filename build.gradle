@@ -1,0 +1,52 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'snake3d'
+version = '1.0.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+def osName = System.getProperty('os.name').toLowerCase(Locale.ROOT)
+def osArch = System.getProperty('os.arch').toLowerCase(Locale.ROOT)
+def isArm64 = osArch.contains('aarch64') || osArch.contains('arm64')
+
+def lwjglNatives
+if (osName.contains('win')) {
+    lwjglNatives = isArm64 ? 'natives-windows-arm64' : 'natives-windows'
+} else if (osName.contains('mac')) {
+    lwjglNatives = isArm64 ? 'natives-macos-arm64' : 'natives-macos'
+} else {
+    lwjglNatives = isArm64 ? 'natives-linux-arm64' : 'natives-linux'
+}
+
+dependencies {
+    implementation platform('org.lwjgl:lwjgl-bom:3.3.6')
+    implementation 'org.lwjgl:lwjgl'
+    implementation 'org.lwjgl:lwjgl-glfw'
+    implementation 'org.lwjgl:lwjgl-opengl'
+
+    runtimeOnly "org.lwjgl:lwjgl::$lwjglNatives"
+    runtimeOnly "org.lwjgl:lwjgl-glfw::$lwjglNatives"
+    runtimeOnly "org.lwjgl:lwjgl-opengl::$lwjglNatives"
+
+    implementation 'org.joml:joml:1.10.8'
+}
+
+application {
+    mainClass = 'snake3d.Main'
+    def jvmArgsList = ['-Djava.awt.headless=true']
+    if (osName.contains('mac')) {
+        jvmArgsList.add('-XstartOnFirstThread')
+    }
+    applicationDefaultJvmArgs = jvmArgsList
+}
